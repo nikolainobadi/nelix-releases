@@ -29,16 +29,20 @@ nelix list --group weekend-plans --agent codex
 
 This example assumes `personal` and `weekend-plans` do not already exist. Category and group IDs come from their names, lowercased with words joined by hyphens. The capture goes into the new group's Inbox, and the final command lists its open actions and problems. Commands return JSON.
 
-Use a new `--capture-key` for each idea. Repeating a key returns the saved item instead of creating a duplicate. Commands other than `category create` and `group create` require `--agent`, which identifies the agent running the command in Nelix's friction log; the example uses `codex`.
+Use a new `--capture-key` for each idea. Repeating a key returns the saved item instead of creating a duplicate. When running interactively in a terminal, you can omit `--agent`; these runs skip friction logging. Outside a terminal, commands other than `category create` and `group create` require `--agent`, which identifies the agent running the command in Nelix's friction log; the example uses `codex`.
 
 ## Working with plans
 
 - `apply` saves or updates an item tree from a JSON specification.
 - `item show` reads an item's details and direct children.
 - `tree` shows a subtree with slice progress, next actions, and open questions.
-- `status` changes an item's work status: `backlog`, `planned`, `inProgress`, `waiting`, `done`, or `dropped`.
+- `status` changes an item's work status: `backlog`, `planned`, `inProgress`, `inReview`, `blocked`, `done`, or `dropped`. Use `inReview` for work handed off for review and `blocked` for work that cannot proceed.
 - `list` filters items by category, group, status, readiness, or nature.
 - `category list` and `group list` help you find existing homes for your work.
+- `item delete <item-id>` moves an item to the trash. For items with children, choose `--with-children` to trash the subtree or `--release-children` to move the direct children to the group's Inbox.
+- `trash list` shows deletion batches; `trash empty` permanently deletes their contents. There is no restore command. Deleting items and emptying trash ask for confirmation; outside a terminal, pass `--yes` only after approving the operation.
+
+If upgrading from 0.0.1, `waiting` has been replaced by `blocked`. Before upgrading, use the previous CLI to change stored `waiting` items to a retained status such as `planned`; after upgrading, set them to `blocked` as appropriate. There is no automatic migration, and stored `waiting` values no longer decode. Update scripts, apply specifications, and filters that use `waiting`.
 
 Use built-in help for command arguments and options:
 
