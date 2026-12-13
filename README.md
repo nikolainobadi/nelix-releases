@@ -29,11 +29,13 @@ nelix list --group weekend-plans --agent codex
 
 This example assumes `personal` and `weekend-plans` do not already exist. Category and group IDs come from their names, lowercased with words joined by hyphens. The capture goes into the new group's Inbox, and the final command lists its open actions and problems. Commands return JSON.
 
-Use a new `--capture-key` for each idea. Repeating a key returns the saved item instead of creating a duplicate. When running interactively in a terminal, you can omit `--agent`; these runs skip friction logging. Outside a terminal, commands other than `category create` and `group create` require `--agent`, which identifies the agent running the command in Nelix's friction log; the example uses `codex`.
+On a new capture, use `--question` to record an open question or `--suggestion` to save a note attributed to the agent. You can repeat either flag without changing the original text.
+
+Use a new `--capture-key` for each idea. Repeating a key returns the saved item without saving any new questions or suggestions. When running interactively in a terminal, you can omit `--agent` unless you use `--suggestion`; these runs skip friction logging. Outside a terminal, commands other than `category create` and `group create` require `--agent`, which identifies the agent running the command in Nelix's friction log; the example uses `codex`.
 
 ## Working with plans
 
-- `apply` saves or updates an item tree from a JSON specification.
+- `apply` saves or updates an item tree from a JSON specification. A new `description` replaces the entire saved description. Use `notes` to append dated notes as an array of strings. Nelix skips text already saved as a note on that item.
 - `item show` reads an item's details and direct children.
 - `tree` shows a subtree with slice progress, next actions, and open questions.
 - `status` changes an item's work status: `backlog`, `planned`, `inProgress`, `inReview`, `blocked`, `done`, or `dropped`. Use `inReview` for work handed off for review and `blocked` for work that cannot proceed.
