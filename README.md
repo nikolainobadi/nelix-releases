@@ -24,10 +24,10 @@ Create a category and a project group, then capture your first idea:
 nelix category create Personal
 nelix group create "Weekend Plans" --category personal
 nelix capture --group weekend-plans --title "Plan a day hike" --text "I want to find a nearby trail for a day hike." --capture-key first-day-hike --agent codex
-nelix list --group weekend-plans --agent codex
+nelix list --group weekend-plans --nature unclassified --agent codex
 ```
 
-This example assumes `personal` and `weekend-plans` do not already exist. Category and group IDs come from their names, lowercased with words joined by hyphens. The capture goes into the new group's Inbox, and the final command lists its open actions and problems. Commands return JSON.
+This example assumes `personal` and `weekend-plans` do not already exist. Category and group IDs come from their names, lowercased with words joined by hyphens. The capture goes into the new group's Unsorted epic. The final command uses `--nature unclassified` to list the idea you just captured. Commands return JSON.
 
 On a new capture, use `--question` to record an open question or `--suggestion` to save a note attributed to the agent. You can repeat either flag without changing the original text.
 
@@ -35,14 +35,18 @@ Use a new `--capture-key` for each idea. Repeating a key returns the saved item 
 
 ## Working with plans
 
-- `apply` saves or updates an item tree from a JSON specification. A new `description` replaces the entire saved description. Use `notes` to append dated notes as an array of strings. Nelix skips text already saved as a note on that item.
+- `apply` saves or updates an item tree from a JSON specification. Only epics and ongoing epics can hold child items. A new `description` replaces the entire saved description. Use `notes` to append dated notes as an array of strings. Nelix skips text already saved as a note on that item.
+- Stories, tasks, and bugs can have a `checklist` of entries such as `{"text": "Check trail conditions", "done": true}`. Passing `checklist` to `apply` replaces the full list. Use `item show` to read the entries and `status` to mark the card done when its work is complete.
+- Epics and ongoing epics get automatic colors on the board. Set a custom color with `color` in an apply spec. To return to automatic coloring, choose **Automatic** in the app.
 - `item show` reads an item's details and direct children.
 - `tree` shows a subtree with slice progress, next actions, and open questions.
 - `status` changes an item's work status: `backlog`, `planned`, `inProgress`, `inReview`, `blocked`, `done`, or `dropped`. Use `inReview` for work handed off for review and `blocked` for work that cannot proceed.
-- `list` filters items by category, group, status, readiness, or nature.
+- `list` filters items by category, group, status, readiness, or nature. By default it lists open stories, tasks, and bugs.
 - `category list` and `group list` help you find existing homes for your work.
-- `item delete <item-id>` moves an item to the trash. For items with children, choose `--with-children` to trash the subtree or `--release-children` to move the direct children to the group's Inbox.
+- `item delete <item-id>` moves an item to the trash. For items with children, choose `--with-children` to trash the subtree or `--release-children` to move the direct children to the group's Unsorted epic.
 - `trash list` shows deletion batches; `trash empty` permanently deletes their contents. There is no restore command. Deleting items and emptying trash ask for confirmation; outside a terminal, pass `--yes` only after approving the operation.
+
+If upgrading to 0.0.5, update scripts that read `nelix group list` JSON to use `unsortedID` in place of `inboxID`. Existing group files with `inboxID` still load. Pass `--nature action --nature problem` to `nelix list` to keep the previous default nature filter. In older apply specs, move independently tracked children of stories, tasks, or bugs under an epic, or turn steps on the same card into checklist entries.
 
 If upgrading from 0.0.1, `waiting` has been replaced by `blocked`. Before upgrading, use the previous CLI to change stored `waiting` items to a retained status such as `planned`; after upgrading, set them to `blocked` as appropriate. There is no automatic migration, and stored `waiting` values no longer decode. Update scripts, apply specifications, and filters that use `waiting`.
 
@@ -53,6 +57,10 @@ nelix --help
 nelix capture --help
 nelix apply --help
 ```
+
+## Plan your day
+
+Use `nelix day draft` to review suggested work, including unfinished cards from an earlier list. Use `nelix day add` with existing story, task, or bug IDs, or use `nelix day capture` to create a task directly on the list. Adding a backlog card moves it to Planned. Use `nelix day show` to see the list and track completion, and `nelix day remove` to take cards off the list while keeping their work status. The commands default to today. Pass `--date YYYY-MM-DD` to use another date.
 
 ## Releases
 
