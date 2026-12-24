@@ -14,6 +14,8 @@ With [Homebrew](https://brew.sh/) installed:
 brew install nikolainobadi/nn/nelix
 ```
 
+After a successful interactive command, a Homebrew installation can prompt you to upgrade when a newer minor or major version is available. With `--yes`, Nelix prints the upgrade command for you to run.
+
 ## Get started
 
 Run commands from any folder. Nelix stores your data locally in `~/nelix-data`.
@@ -58,9 +60,19 @@ nelix capture --help
 nelix apply --help
 ```
 
+## Pick up work from a Git repository
+
+Use `nelix group list` to find an existing group's ID and see its repository links. Run `nelix group update <group-id> --repo <owner/name>` to set the links, replacing the placeholders with your group ID and repository name. This replaces the group's full list of links. Repeat `--repo` for each repository you want to keep, or use `--clear-repos` to remove all of the group's links.
+
+Run `nelix roadmap` from a linked checkout or worktree to see its open epics, recent progress, and next actions as JSON. Nelix uses the checkout's `origin` remote by default. Pass `--repo <owner/name>` to select the repository explicitly, including from outside a checkout.
+
+To link an epic or card to a different repository, set `repos` to an array of `owner/name` strings in its `apply` spec. Nelix uses the item's own links when present, then the nearest ancestor's links, then the group's links. Omit `repos` to keep the item's saved links, or pass `"repos": []` to clear them and resume inheritance.
+
+If you have the Nelix plugin installed in Claude Code, run `/nelix:continue` from a linked checkout to review progress and pick up the proposed next action after you approve it.
+
 ## Plan your day
 
-Use `nelix day draft` to review suggested work, including unfinished cards from an earlier list. Use `nelix day add` with existing story, task, or bug IDs, or use `nelix day capture` to create a task directly on the list. Adding a backlog card moves it to Planned. Use `nelix day show` to see the list and track completion, and `nelix day remove` to take cards off the list while keeping their work status. The commands default to today. Pass `--date YYYY-MM-DD` to use another date.
+Use `nelix day draft` to review suggested work. When viewing or drafting today's list, Nelix shows open cards from the most recent earlier list as leftovers. When drafting another date, those cards can still appear as regular suggestions if they qualify. Use `nelix day add` with existing story, task, or bug IDs, or use `nelix day capture` to create a task directly on the list. Adding a backlog card moves it to Planned. Use `nelix day show` to see the list and track completion, and `nelix day remove` to take cards off the list while keeping their work status. The commands default to today. Pass `--date YYYY-MM-DD` to use another date.
 
 ## Releases
 
